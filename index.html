@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КЛМ — Панель закупок</title>
+  <style>
+    :root {
+      --bg: #f3f4ef;
+      --panel: #ffffff;
+      --panel-alt: #f8f9f5;
+      --ink: #171914;
+      --muted: #6e7269;
+      --line: #dfe2d8;
+      --lime: #dfff3f;
+      --green: #148453;
+      --green-soft: #e7f6ed;
+      --amber-soft: #fff7ce;
+      --danger: #a23737;
+      --shadow: 0 14px 36px rgba(23, 25, 20, 0.06);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Arial, "Helvetica Neue", sans-serif;
+      background: radial-gradient(circle at 88% 3%, rgba(223,255,63,0.22), transparent 26rem), var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 68px;
+      background: rgba(255,255,255,0.94);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(20px, calc((100vw - 1480px) / 2));
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: var(--lime);
+      font-weight: 800;
+    }
+
+    .brand strong { display: block; }
+    .brand small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .sheet-tabs {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .sheet-tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sheet-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: white;
+    }
+
+    .save-state {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .shell {
+      width: min(1480px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 36px 0 64px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    h1 {
+      font-size: clamp(42px, 5vw, 70px);
+      line-height: .92;
+      letter-spacing: -.05em;
+      margin: 12px 0 10px;
+      font-weight: 500;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .button {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .button:hover { transform: translateY(-1px); }
+    .button.primary {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat.dark {
+      background: var(--ink);
+      color: white;
+    }
+
+    .stat.accent {
+      background: linear-gradient(145deg, #f3ffc0, var(--lime));
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat.dark span { color: #aeb2a9; }
+    .stat strong {
+      display: block;
+      font-size: 30px;
+      margin: 12px 0 8px;
+    }
+
+    .stat small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat.dark small { color: #aeb2a9; }
+
+    .section {
+      background: rgba(255,255,255,0.94);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      margin-top: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(248,249,245,0.9);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-number {
+      font: 12px monospace;
+      color: var(--muted);
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .required-note {
+      font: 12px monospace;
+      color: var(--muted);
+    }
+
+    .section-body {
+      padding: 22px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      align-content: start;
+    }
+
+    .label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .control {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: white;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .control:focus {
+      border-color: #9aab3d;
+      box-shadow: 0 0 0 3px rgba(223,255,63,.28);
+    }
+
+    .hint {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 14px;
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: #f0f1ed;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hint.matched {
+      background: var(--green-soft);
+      color: #32694d;
+    }
+
+    .hint.error {
+      background: #fff0f0;
+      color: var(--danger);
+    }
+
+    .hint-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex: 0 0 auto;
+    }
+
+    .table-wrap {
+      overflow: auto;
+    }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1110px;
+    }
+
+    .items-table th {
+      padding: 12px 10px;
+      background: #f8f9f5;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .items-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    .items-table tbody tr:hover { background: #fbfcf8; }
+    .empty {
+      padding: 42px !important;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .summary {
+      display: flex;
+      justify-content: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 16px 22px;
+      background: #fafbf7;
+      border-top: 1px solid var(--line);
+    }
+
+    .summary span { color: var(--muted); }
+    .summary strong { margin-left: 6px; }
+    .summary .grand { font-size: 18px; }
+
+    .payment-options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .payment-option {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px;
+      background: white;
+    }
+
+    .payment-option.active {
+      border-color: #a7bd35;
+      background: #fcffe9;
+    }
+
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 10px 0;
+      font-weight: 700;
+    }
+
+    .choice input {
+      accent-color: var(--ink);
+      width: 17px;
+      height: 17px;
+    }
+
+    .condition-fields {
+      display: grid;
+      grid-template-columns: minmax(130px,1fr) 120px minmax(145px,1fr);
+      gap: 10px;
+      align-items: end;
+      margin-top: 12px;
+    }
+
+    .condition-fields.after-shipment {
+      grid-template-columns: minmax(130px,1fr) 120px 135px minmax(145px,1fr) minmax(145px,1fr);
+    }
+
+    .amount-field {
+      font-weight: 800;
+      background: #f3f6e5;
+    }
+
+    .report-sheet[hidden], .sheet-panel[hidden] {
+      display: none !important;
+    }
+
+    .report-layout {
+      display: grid;
+      grid-template-columns: minmax(330px,1fr) minmax(165px,190px) minmax(165px,190px) 255px;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 22px;
+      padding: 12px 22px 0;
+    }
+
+    .report-title-block {
+      padding: 3px 0;
+    }
+
+    .report-total {
+      min-width: 255px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--ink);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .report-total span {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #c8cdc2;
+    }
+
+    .report-total strong {
+      display: block;
+      font-size: 29px;
+      margin-top: 7px;
+    }
+
+    .report-total-grid {
+      display: grid;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .report-total-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      font-size: 13px;
+    }
+
+    .report-total-line span {
+      color: #c8cdc2;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    .report-total-line strong {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .payer-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0,1fr));
+      gap: 8px;
+      grid-column: 1 / -1;
+    }
+
+    .payer-total-card {
+      min-height: 66px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 11px;
+      background: white;
+      box-shadow: var(--shadow);
+    }
+
+    .payer-total-card span {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .payer-total-card strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 18px;
+    }
+
+    .plan-table-wrap {
+      overflow: auto;
+    }
+
+    .plan-table {
+      width: 100%;
+      min-width: 1500px;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    .plan-table th {
+      position: sticky;
+      top: 68px;
+      z-index: 3;
+      background: #f1f3eb;
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+    }
+
+    .plan-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    .plan-section-row td {
+      padding: 13px 14px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .plan-section-row strong {
+      float: right;
+      color: var(--lime);
+      font-size: 15px;
+    }
+
+    .plan-money { text-align: right; font-weight: 700; }
+    .plan-muted { color: var(--muted); }
+    .plan-empty-row td {
+      padding: 11px 10px !important;
+      background: #fafbf7;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .tender-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .project-selector {
+      display: flex;
+      justify-content: flex-end;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+
+    .project-selector .field {
+      width: min(320px, 100%);
+    }
+
+    .tender-group {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tender-group:last-child {
+      border-bottom: none;
+    }
+
+    .tender-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #eff6db;
+      color: var(--ink);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    .proposal-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .proposal-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-alt);
+      padding: 12px;
+    }
+
+    .proposal-card strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .proposal-card small {
+      display: block;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: var(--ink);
+      color: white;
+      padding: 13px 17px;
+      border-radius: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: .2s;
+      box-shadow: 0 12px 36px rgba(0,0,0,.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (max-width: 1050px) {
+      .stats, .form-grid, .tender-summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .report-layout { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .payer-summary-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .hero { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 0 12px; }
+      .shell { width: calc(100% - 20px); padding-top: 22px; }
+      .stats, .form-grid, .tender-summary-grid, .condition-fields, .condition-fields.after-shipment { grid-template-columns: 1fr; }
+      .actions { width: 100%; }
+      .button { flex: 1; }
+      .sheet-tabs { justify-content: flex-start; }
+      .save-state span:last-child { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">З</div>
+        <div>
+          <strong>Закупки</strong>
+          <small>КЛМ · план оплат</small>
+        </div>
+      </div>
+
+      <nav class="sheet-tabs" aria-label="Основные разделы">
+        <button class="sheet-tab active" type="button" data-target="orderSheet">1. Заказ</button>
+        <button class="sheet-tab" type="button" data-target="planSheet">2. План оплат</button>
+        <button class="sheet-tab" type="button" data-target="tenderSheet">3. Тендер</button>
+      </nav>
+
+      <div class="save-state">
+        <span class="save-dot"></span>
+        <span>Сохранено автоматически</span>
+      </div>
+    </header>
+
+    <main class="shell sheet-panel" id="orderSheet">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Контур обязательств</div>
+          <h1>НОВЫЙ ЗАКАЗ</h1>
+          <p>Зафиксируйте поставщика, состав заказа и условия, из которых будет сформирован план оплат.</p>
+        </div>
+        <div class="actions">
+          <button class="button" id="printButton" type="button">Печать</button>
+          <button class="button primary" id="saveButton" type="button">Сохранить</button>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Итоги заказа">
+        <article class="stat dark">
+          <span>Статус</span>
+          <strong>Черновик</strong>
+          <small>ещё не передан в оплату</small>
+        </article>
+        <article class="stat">
+          <span>Позиций ТМЦ</span>
+          <strong id="itemsCount">0</strong>
+          <small>количество можно изменить</small>
+        </article>
+        <article class="stat">
+          <span>НДС</span>
+          <strong id="vatTotalCard">0 ₽</strong>
+          <small>по всем позициям</small>
+        </article>
+        <article class="stat accent">
+          <span>Итого к оплате</span>
+          <strong id="grandTotalCard">0 ₽</strong>
+          <small>товар и доставка сверх</small>
+        </article>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="section-number">01</span>
+            <h2>Реквизиты заказа</h2>
+          </div>
+          <span class="required-note">* обязательные поля</span>
+        </div>
+        <div class="section-body">
+          <div class="form-grid">
+            <label class="field">
+              <span class="label">Наименование поставщика *</span>
+              <select class="control" id="supplierSelect">
+                <option value="">Выберите поставщика</option>
+                <option>ООО «Логистик Плюс»</option>
+                <option>ООО «МеталлСтрой»</option>
+                <option>АО «СибЭнерго»</option>
+                <option>ООО «ПромТехМаш»</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span class="label">Наименование плательщика *</span>
+              <select class="control" id="payerSelect">
+                <option value="">Выберите плательщика</option>
+                <option>ООО «Главпроект»</option>
+                <option>ООО «Албимакс-Металл»</option>
+                <option>ООО «ТОКОПРОВОД.РУ»</option>
+                <option>ООО «МК Инжиниринг»</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span class="label">№ счёта поставщика</span>
+              <input class="control" id="orderNumber" type="text" placeholder="Например: 314/2026" />
+            </label>
+
+            <label class="field">
+              <span class="label">Наименование проекта *</span>
+              <select class="control" id="projectSelect">
+                <option value="">Выберите проект</option>
+                <option>Перина Белый Город</option>
+                <option>Технопарк Сервис</option>
+                <option>КЛМ-Энерго</option>
+                <option>Промплощадка 3</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="hint matched" id="registryHint" role="status">
+            <span class="hint-dot"></span>
+            <strong>Данные проекта готовы.</strong>
+            <span id="registrySource">Справочник потребности загружен</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="section-number">02</span>
+            <h2>Потребность в ТМЦ</h2>
+          </div>
+          <button class="button" id="addItem" type="button">＋ Добавить позицию</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="items-table">
+            <colgroup>
+              <col style="width:54px">
+              <col>
+              <col style="width:80px">
+              <col style="width:120px">
+              <col style="width:130px">
+              <col style="width:150px">
+              <col style="width:175px">
+              <col style="width:140px">
+              <col style="width:50px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Наименование ТМЦ</th>
+                <th>Ед.</th>
+                <th>Количество</th>
+                <th>Цена без НДС</th>
+                <th>НДС</th>
+                <th>Итого</th>
+                <th>ТМЦ</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody">
+              <tr>
+                <td colspan="9" class="empty">Выберите проект — полный перечень материалов загрузится автоматически.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="summary">
+          <span>Стоимость без НДС <strong id="netTotal">0 ₽</strong></span>
+          <span>НДС <strong id="vatTotal">0 ₽</strong></span>
+          <span class="grand">Итого <strong id="goodsTotal">0 ₽</strong></span>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="section-number">03</span>
+            <h2>Условия расчёта</h2>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="payment-options">
+            <article class="payment-option" id="launchOption">
+              <label class="choice"><input type="checkbox" id="launchEnabled"> 1. В запуск</label>
+              <div class="condition-fields">
+                <label class="field">
+                  <span class="label">Доля от суммы счёта, %</span>
+                  <input class="control" id="launchPercent" type="number" min="0" max="100" step="0.01" value="20" />
+                </label>
+                <label class="field">
+                  <span class="label">Сумма к оплате</span>
+                  <input class="control amount-field" id="launchAmount" type="text" readonly value="0 ₽" />
+                </label>
+                <label class="field">
+                  <span class="label">Дата оплаты</span>
+                  <input class="control" id="launchDate" type="date" />
+                </label>
+              </div>
+            </article>
+
+            <article class="payment-option active" id="dispatchOption">
+              <label class="choice"><input type="checkbox" checked id="dispatchEnabled"> 2. Перед отгрузкой</label>
+              <div class="condition-fields">
+                <label class="field">
+                  <span class="label">Доля от суммы счёта, %</span>
+                  <input class="control" id="dispatchPercent" type="number" min="0" max="100" step="0.01" value="30" />
+                </label>
+                <label class="field">
+                  <span class="label">Сумма к оплате</span>
+                  <input class="control amount-field" id="dispatchAmount" type="text" readonly value="0 ₽" />
+                </label>
+                <label class="field">
+                  <span class="label">Дата оплаты</span>
+                  <input class="control" id="dispatchDate" type="date" />
+                </label>
+              </div>
+            </article>
+
+            <article class="payment-option" id="afterShipmentOption">
+              <label class="choice"><input type="checkbox" id="afterShipmentEnabled"> 3. После отгрузки</label>
+              <div class="condition-fields after-shipment">
+                <label class="field">
+                  <span class="label">Доля от суммы счёта, %</span>
+                  <input class="control" id="afterShipmentPercent" type="number" min="0" max="100" step="0.01" value="50" />
+                </label>
+                <label class="field">
+                  <span class="label">Сумма к оплате</span>
+                  <input class="control amount-field" id="afterShipmentAmount" type="text" readonly value="0 ₽" />
+                </label>
+                <label class="field">
+                  <span class="label">Дата отгрузки</span>
+                  <input class="control" id="afterShipmentShipmentDate" type="date" />
+                </label>
+                <label class="field">
+                  <span class="label">Рабочих дней</span>
+                  <input class="control" id="afterShipmentDays" type="number" min="0" step="1" value="5" />
+                </label>
+                <label class="field">
+                  <span class="label">Дата оплаты</span>
+                  <input class="control" id="afterShipmentPaymentDate" type="date" />
+                </label>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="section-number">04</span>
+            <h2>Условия поставки</h2>
+          </div>
+        </div>
+        <div class="section-body">
+          <article class="payment-option">
+            <label class="choice"><input type="radio" name="deliveryMode" value="pickup" checked> Самовывоз</label>
+            <div class="condition-fields">
+              <label class="field">
+                <span class="label">Расстояние до места выгрузки, км</span>
+                <input class="control" id="pickupDistance" type="number" min="0" step="0.1" value="20" />
+              </label>
+              <label class="field">
+                <span class="label">Стоимость доставки, ₽</span>
+                <input class="control" id="pickupCost" type="number" min="0" step="0.01" value="12000" />
+              </label>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <main class="shell sheet-panel" id="planSheet" hidden>
+      <section class="report-layout">
+        <div class="report-title-block">
+          <div class="eyebrow">Фактические счета</div>
+          <h1>ПЛАН ОПЛАТ</h1>
+          <p>Отчёт сформирован 31.08.2026: учтено 12 документов на 11 230 541,00 ₽.</p>
+        </div>
+        <div class="payer-total-card">
+          <span>ПРИОРИТЕТ 1</span>
+          <strong id="priorityTotal1">0 ₽</strong>
+        </div>
+        <div class="payer-total-card">
+          <span>ПРИОРИТЕТ 2</span>
+          <strong id="priorityTotal2">0 ₽</strong>
+        </div>
+        <div class="report-total">
+          <span>Общие итоги по плану</span>
+          <div class="report-total-grid">
+            <div class="report-total-line"><span>Сумма заказа</span><strong id="planOrderTotal">0 ₽</strong></div>
+            <div class="report-total-line"><span>Оплачено</span><strong id="planPaidTotal">0 ₽</strong></div>
+            <div class="report-total-line"><span>Сумма к оплате</span><strong id="planGrandTotal">0 ₽</strong></div>
+          </div>
+        </div>
+
+        <div class="payer-summary-grid">
+          <div class="payer-total-card"><span>Главпроект<br>К оплате</span><strong id="payerTotal0">0 ₽</strong></div>
+          <div class="payer-total-card"><span>Албимакс-Металл<br>К оплате</span><strong id="payerTotal1">0 ₽</strong></div>
+          <div class="payer-total-card"><span>ТОКОПРОВОД.РУ<br>К оплате</span><strong id="payerTotal2">0 ₽</strong></div>
+          <div class="payer-total-card"><span>МК Инжиниринг<br>К оплате</span><strong id="payerTotal3">0 ₽</strong></div>
+          <div class="payer-total-card"><span>ВР Логистик<br>К оплате</span><strong id="payerTotal4">0 ₽</strong></div>
+          <div class="payer-total-card"><span>Транспортная экспедиция<br>К оплате</span><strong id="payerTotal5">0 ₽</strong></div>
+          <div class="payer-total-card"><span>НПК ТЕХНОПРОГРЕСС<br>К оплате</span><strong id="payerTotal6">0 ₽</strong></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="plan-table-wrap">
+          <table class="plan-table">
+            <thead>
+              <tr>
+                <th>№ п/п</th>
+                <th>Поставщик</th>
+                <th>Плательщик</th>
+                <th>Сальдо на дату</th>
+                <th>СРОЧНО</th>
+                <th>Приоритет</th>
+                <th>№ заказа / проект</th>
+                <th>Реквизиты / ТМЦ</th>
+                <th>Сумма заказа</th>
+                <th>Оплачено</th>
+                <th>Сумма к оплате</th>
+                <th>Дата прихода</th>
+              </tr>
+            </thead>
+            <tbody id="planRowsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <main class="shell sheet-panel" id="tenderSheet" hidden>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Сравнение предложений поставщиков</div>
+          <h1>ТЕНДЕР</h1>
+          <p>Предложения не закрывают потребность до ручного выбора.</p>
+        </div>
+        <div class="project-selector">
+          <label class="field">
+            <span class="label">Проект</span>
+            <select class="control" id="tenderProjectSelect">
+              <option value="">Выберите проект</option>
+              <option>Перина Белый Город</option>
+              <option>Технопарк Сервис</option>
+              <option>КЛМ-Энерго</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="tender-summary-grid">
+        <article class="stat"><span>Тендерных групп</span><strong id="tenderGroupCount">0</strong><small>по выбранному проекту</small></article>
+        <article class="stat"><span>Предложений получено</span><strong id="tenderProposalCount">0</strong><small>из распознанных счетов</small></article>
+        <article class="stat accent"><span>Требует привязки</span><strong id="tenderUnlinkedCount">0</strong><small>строк счетов</small></article>
+        <article class="stat dark"><span>Осталось заказать</span><strong id="tenderRemainingCount">0</strong><small>позиций потребности</small></article>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="section-number">01</span>
+            <h2>Тендерные группы и предложения</h2>
+          </div>
+        </div>
+        <div id="tenderGroups"></div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast">Сохранено</div>
+  </div>
+
+  <script>
+    const storageKey = 'klm-panel-state-v1';
+    const currency = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+
+    const state = {
+      items: [
+        { id: 1, name: 'Кабель силовой 3х1.5', unit: 'м', quantity: 320, price: 128.5, vat: 20, selected: true },
+        { id: 2, name: 'Профиль алюминиевый 80х80', unit: 'шт.', quantity: 50, price: 940, vat: 20, selected: true },
+        { id: 3, name: 'Пена монтажная', unit: 'шт.', quantity: 18, price: 310, vat: 20, selected: false }
+      ],
+      orderTotal: 0,
+      lastSaved: null
+    };
+
+    const els = {
+      itemsBody: document.getElementById('itemsBody'),
+      itemsCount: document.getElementById('itemsCount'),
+      netTotal: document.getElementById('netTotal'),
+      vatTotal: document.getElementById('vatTotal'),
+      goodsTotal: document.getElementById('goodsTotal'),
+      grandTotalCard: document.getElementById('grandTotalCard'),
+      vatTotalCard: document.getElementById('vatTotalCard'),
+      addItem: document.getElementById('addItem'),
+      saveButton: document.getElementById('saveButton'),
+      printButton: document.getElementById('printButton'),
+      toast: document.getElementById('toast'),
+      planRowsBody: document.getElementById('planRowsBody'),
+      tenderGroups: document.getElementById('tenderGroups'),
+      tenderProjectSelect: document.getElementById('tenderProjectSelect'),
+      tenderGroupCount: document.getElementById('tenderGroupCount'),
+      tenderProposalCount: document.getElementById('tenderProposalCount'),
+      tenderUnlinkedCount: document.getElementById('tenderUnlinkedCount'),
+      tenderRemainingCount: document.getElementById('tenderRemainingCount')
+    };
+
+    function formatMoney(value) {
+      return currency.format(Number(value || 0));
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => els.toast.classList.remove('show'), 2200);
+    }
+
+    function sumBy(items, key) {
+      return items.reduce((sum, item) => sum + Number(item[key] || 0), 0);
+    }
+
+    function updateTotals() {
+      const net = state.items.reduce((sum, item) => sum + (Number(item.quantity || 0) * Number(item.price || 0)), 0);
+      const vat = state.items.reduce((sum, item) => {
+        const lineTotal = Number(item.quantity || 0) * Number(item.price || 0);
+        return sum + (lineTotal * (Number(item.vat || 0) / 100));
+      }, 0);
+      const total = net + vat;
+
+      els.itemsCount.textContent = String(state.items.length);
+      els.netTotal.textContent = formatMoney(net);
+      els.vatTotal.textContent = formatMoney(vat);
+      els.goodsTotal.textContent = formatMoney(total);
+      els.grandTotalCard.textContent = formatMoney(total);
+      els.vatTotalCard.textContent = formatMoney(vat);
+
+      const launchPercent = Number(document.getElementById('launchPercent').value || 0);
+      const dispatchPercent = Number(document.getElementById('dispatchPercent').value || 0);
+      const afterPercent = Number(document.getElementById('afterShipmentPercent').value || 0);
+
+      document.getElementById('launchAmount').value = formatMoney(total * (launchPercent / 100));
+      document.getElementById('dispatchAmount').value = formatMoney(total * (dispatchPercent / 100));
+      document.getElementById('afterShipmentAmount').value = formatMoney(total * (afterPercent / 100));
+    }
+
+    function renderRows() {
+      if (!state.items.length) {
+        els.itemsBody.innerHTML = '<tr><td colspan="9" class="empty">Нет данных.</td></tr>';
+        return;
+      }
+
+      els.itemsBody.innerHTML = state.items.map((item, index) => {
+        const lineTotal = Number(item.quantity || 0) * Number(item.price || 0);
+        return `
+          <tr>
+            <td class="row-no">${index + 1}</td>
+            <td><input class="table-input" data-field="name" data-id="${item.id}" value="${escapeHtml(item.name || '')}" /></td>
+            <td><select class="table-input" data-field="unit" data-id="${item.id}"><option ${item.unit === 'шт.' ? 'selected' : ''}>шт.</option><option ${item.unit === 'м' ? 'selected' : ''}>м</option><option ${item.unit === 'кг' ? 'selected' : ''}>кг</option><option ${item.unit === 'к-т' ? 'selected' : ''}>к-т</option><option ${item.unit === 'лист' ? 'selected' : ''}>лист</option></select></td>
+            <td><input class="table-input numeric" data-field="quantity" data-id="${item.id}" type="number" min="0" step="0.01" value="${item.quantity}" /></td>
+            <td><input class="table-input numeric" data-field="price" data-id="${item.id}" type="number" min="0" step="0.01" value="${item.price}" /></td>
+            <td><select class="table-input" data-field="vat" data-id="${item.id}"><option ${item.vat === 0 ? 'selected' : ''} value="0">0%</option><option ${item.vat === 5 ? 'selected' : ''} value="5">5%</option><option ${item.vat === 10 ? 'selected' : ''} value="10">10%</option><option ${item.vat === 20 ? 'selected' : ''} value="20">20%</option><option ${item.vat === 22 ? 'selected' : ''} value="22">22%</option></select></td>
+            <td class="line-total">${formatMoney(lineTotal)}</td>
+            <td><input type="checkbox" class="item-selected" data-id="${item.id}" ${item.selected ? 'checked' : ''}></td>
+            <td><button class="delete" type="button" data-delete-id="${item.id}" aria-label="Удалить">×</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      updateTotals();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function addItemRow() {
+      const nextId = state.items.reduce((max, item) => Math.max(max, item.id || 0), 0) + 1;
+      state.items.push({
+        id: nextId,
+        name: 'Новая позиция',
+        unit: 'шт.',
+        quantity: 1,
+        price: 0,
+        vat: 20,
+        selected: true
+      });
+      saveState();
+      renderRows();
+    }
+
+    function handleTableInput(event) {
+      const input = event.target;
+      const field = input.dataset.field;
+      const id = Number(input.dataset.id);
+      if (!field || !id) return;
+
+      const item = state.items.find(entry => entry.id === id);
+      if (!item) return;
+
+      if (field === 'name') item.name = input.value;
+      if (field === 'unit') item.unit = input.value;
+      if (field === 'quantity') item.quantity = Number(input.value || 0);
+      if (field === 'price') item.price = Number(input.value || 0);
+      if (field === 'vat') item.vat = Number(input.value || 0);
+
+      saveState();
+      renderRows();
+    }
+
+    function handleCheckbox(event) {
+      const box = event.target;
+      if (!box.classList.contains('item-selected')) return;
+      const id = Number(box.dataset.id);
+      const item = state.items.find(entry => entry.id === id);
+      if (!item) return;
+      item.selected = box.checked;
+      saveState();
+      updateTotals();
+    }
+
+    function handleDelete(event) {
+      const button = event.target.closest('[data-delete-id]');
+      if (!button) return;
+      const id = Number(button.dataset.deleteId);
+      state.items = state.items.filter(item => item.id !== id);
+      saveState();
+      renderRows();
+    }
+
+    function saveState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function restoreState() {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items)) {
+          state.items = parsed.items;
+        }
+      } catch (e) {
+        console.warn('Unable to restore state', e);
+      }
+    }
+
+    function renderPlanRows() {
+      const rows = [
+        { supplier: 'ООО «Логистик Плюс»', payer: 'ООО «Главпроект»', order: '№ 314/2026', project: 'Перина Белый Город', amount: 4200000, paid: 900000, due: 3300000, date: '2026-09-01', priority: 1 },
+        { supplier: 'АО «СибЭнерго»', payer: 'ООО «Албимакс-Металл»', order: '№ 221/2026', project: 'Технопарк Сервис', amount: 1850000, paid: 650000, due: 1200000, date: '2026-09-02', priority: 2 },
+        { supplier: 'ООО «МеталлСтрой»', payer: 'ООО «ТОКОПРОВОД.РУ»', order: '№ 104/2026', project: 'КЛМ-Энерго', amount: 970000, paid: 0, due: 970000, date: '2026-09-04', priority: 3 }
+      ];
+
+      els.planRowsBody.innerHTML = rows.map((row, index) => {
+        return `
+          <tr class="plan-section-row">
+            <td colspan="12">Раздел ${index + 1} <strong>${formatMoney(row.amount)}</strong></td>
+          </tr>
+          <tr>
+            <td>${index + 1}</td>
+            <td>${row.supplier}</td>
+            <td>${row.payer}</td>
+            <td class="plan-money">${formatMoney(0)}</td>
+            <td class="plan-money"><input type="checkbox" checked /></td>
+            <td class="plan-money">${row.priority}</td>
+            <td>${row.order} / ${row.project}</td>
+            <td>${row.order} / ${row.project}</td>
+            <td class="plan-money">${formatMoney(row.amount)}</td>
+            <td class="plan-money">${formatMoney(row.paid)}</td>
+            <td class="plan-money">${formatMoney(row.due)}</td>
+            <td>${row.date}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTenderGroups() {
+      const project = els.tenderProjectSelect.value || 'Перина Белый Город';
+      const groups = [
+        {
+          title: 'Группа 1 · Кабель силовой',
+          proposals: [
+            { supplier: 'ООО «Логистик Плюс»', price: 680000, leadTime: '7 дней', status: 'Новый' },
+            { supplier: 'АО «СибЭнерго»', price: 640000, leadTime: '9 дней', status: 'Лучшее предложение' }
+          ]
+        },
+        {
+          title: 'Группа 2 · Профиль алюминиевый',
+          proposals: [
+            { supplier: 'ООО «МеталлСтрой»', price: 415000, leadTime: '12 дней', status: 'Ожидание' },
+            { supplier: 'ООО «ПромТехМаш»', price: 398000, leadTime: '10 дней', status: 'Рекомендуется' }
+          ]
+        }
+      ];
+
+      els.tenderGroupCount.textContent = String(groups.length);
+      els.tenderProposalCount.textContent = String(groups.reduce((sum, group) => sum + group.proposals.length, 0));
+      els.tenderUnlinkedCount.textContent = '2';
+      els.tenderRemainingCount.textContent = '5';
+
+      els.tenderGroups.innerHTML = groups.map(group => `
+        <div class="tender-group">
+          <div class="tender-head">
+            <strong>${group.title}</strong>
+            <span class="tag">${project}</span>
+          </div>
+          <div class="proposal-list">
+            ${group.proposals.map(proposal => `
+              <div class="proposal-card">
+                <strong>${proposal.supplier}</strong>
+                <div>Стоимость: ${formatMoney(proposal.price)}</div>
+                <small>Срок: ${proposal.leadTime}</small>
+                <small>Статус: ${proposal.status}</small>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function bindSheetTabs() {
+      document.querySelectorAll('.sheet-tab').forEach(button => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.sheet-tab').forEach(item => item.classList.toggle('active', item === button));
+          const target = button.dataset.target;
+          document.querySelectorAll('.sheet-panel').forEach(panel => {
+            panel.hidden = panel.id !== target;
+          });
+        });
+      });
+    }
+
+    function bindEvents() {
+      document.getElementById('addItem').addEventListener('click', addItemRow);
+      document.getElementById('saveButton').addEventListener('click', () => {
+        saveState();
+        showToast('Данные сохранены');
+      });
+
+      document.getElementById('printButton').addEventListener('click', () => window.print());
+
+      ['launchPercent', 'dispatchPercent', 'afterShipmentPercent'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateTotals);
+      });
+
+      els.itemsBody.addEventListener('input', handleTableInput);
+      els.itemsBody.addEventListener('change', handleTableInput);
+      els.itemsBody.addEventListener('click', handleDelete);
+      els.itemsBody.addEventListener('change', handleCheckbox);
+
+      els.tenderProjectSelect.addEventListener('change', renderTenderGroups);
+    }
+
+    restoreState();
+    renderRows();
+    renderPlanRows();
+    renderTenderGroups();
+    bindSheetTabs();
+    bindEvents();
+    updateTotals();
+  </script>
+</body>
+</html>
