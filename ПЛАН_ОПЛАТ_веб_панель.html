@@ -402,29 +402,30 @@
     projectFilter.addEventListener('input', renderRows);
 
     urgentButton.addEventListener('click', () => {
-      supplierFilter.value = 'all';
-      payerFilter.value = 'all';
-      projectFilter.value = '';
-      const urgent = rows.filter(r => r.urgent);
-      const visible = urgent.length ? urgent : rows;
-      planRows.innerHTML = visible.map((row, index) => `
-        <tr class="section-row"><td colspan="12">Раздел ${index + 1} <strong>${money(row.amount)}</strong></td></tr>
-        <tr>
-          <td>${index + 1}</td>
-          <td>${row.supplier}</td>
-          <td>${row.payer}</td>
-          <td class="money">${money(row.saldo)}</td>
-          <td class="center"><input class="urgent-check" type="checkbox" ${row.urgent ? 'checked' : ''}></td>
-          <td><span class="pill">${row.priority}</span></td>
-          <td>${row.order}<br><span class="plan-muted">${row.project}</span></td>
-          <td>${row.details}</td>
-          <td class="money">${money(row.amount)}</td>
-          <td class="money">${money(row.paid)}</td>
-          <td class="money">${money(row.due)}</td>
-          <td>${row.date}</td>
-        </tr>
-      `).join('');
-      updateTotals(visible);
+      const urgent = rows.filter(r => r.urgent === true);
+      if (urgent.length > 0) {
+        planRows.innerHTML = urgent.map((row, index) => `
+          <tr class="section-row"><td colspan="12">Раздел ${index + 1} <strong>${money(row.amount)}</strong></td></tr>
+          <tr>
+            <td>${index + 1}</td>
+            <td>${row.supplier}</td>
+            <td>${row.payer}</td>
+            <td class="money">${money(row.saldo)}</td>
+            <td class="center"><input class="urgent-check" type="checkbox" checked disabled></td>
+            <td><span class="pill">${row.priority}</span></td>
+            <td>${row.order}<br><span class="plan-muted">${row.project}</span></td>
+            <td>${row.details}</td>
+            <td class="money">${money(row.amount)}</td>
+            <td class="money">${money(row.paid)}</td>
+            <td class="money">${money(row.due)}</td>
+            <td>${row.date}</td>
+          </tr>
+        `).join('');
+        updateTotals(urgent);
+      } else {
+        planRows.innerHTML = '<tr><td colspan="12" class="plan-empty">Нет срочных заказов</td></tr>';
+        updateTotals([]);
+      }
     });
 
     showAllButton.addEventListener('click', () => {
