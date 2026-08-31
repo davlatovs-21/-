@@ -414,7 +414,7 @@
           <td>${row.supplier}</td>
           <td>${row.payer}</td>
           <td class="money">${money(row.saldo)}</td>
-          <td class="center"><input class="urgent-check" type="checkbox" checked></td>
+          <td class="center"><input class="urgent-check" type="checkbox" ${row.urgent ? 'checked' : ''}></td>
           <td><span class="pill">${row.priority}</span></td>
           <td>${row.order}<br><span class="plan-muted">${row.project}</span></td>
           <td>${row.details}</td>
